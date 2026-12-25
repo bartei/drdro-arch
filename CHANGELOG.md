@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.2.0-beta.3 (2026-12-25)
+
+### Bug Fixes
+
+- Copy the overlay as root-owned, not with the checkout's uid
+  ([`204d4a9`](https://github.com/bartei/drdro-arch/commit/204d4a9130d7218080b006365b249532c2e4cc99))
+
+
 ## v1.2.0-beta.2 (2026-12-25)
 
 ### Bug Fixes
