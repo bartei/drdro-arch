@@ -182,14 +182,21 @@ chroot "$ROOTFS" /bin/bash -euo pipefail -c "
     # The board is on the GPIO UART; the committed config.ini points at a USB path.
     [ -f /opt/drdro/app/config.ini ] && sed -i 's|^serial_port *=.*|serial_port = /dev/serial0|' /opt/drdro/app/config.ini
 
-    # Pin the venv to Python 3.13 via pyenv — it HAS aarch64 wheels for Kivy et al., unlike Arch's
-    # rolling python (3.14, ahead of upstream wheels). pyenv compiles CPython once here; app deps
-    # then install as prebuilt wheels (no compiling Kivy), and field pip updates stay wheel-based.
+    # Pin the venv to a Python series via pyenv rather than Arch's rolling python, so the series only
+    # moves when we bump it here — after Kivy et al. ship aarch64 wheels for it (3.14: Kivy 2.3.2+).
+    # pyenv compiles CPython once here; app deps then install as prebuilt wheels (no compiling
+    # Kivy), and field pip updates stay wheel-based.
     export PYENV_ROOT=/opt/pyenv
     git clone --depth 1 https://github.com/pyenv/pyenv \"\$PYENV_ROOT\"
-    PYVER=\$(\"\$PYENV_ROOT/bin/pyenv\" latest -k 3.13)
-    \"\$PYENV_ROOT/bin/pyenv\" install -s \"\$PYVER\"
+    PYVER=\$(\"\$PYENV_ROOT/bin/pyenv\" latest -k 3.14)
+    # Build _ssl against openssl-3: Arch's default openssl is 4.x, which CPython can't compile
+    # against. Only the headers/dev symlinks live under openssl-3/; libssl.so.3 is in /usr/lib,
+    # so no rpath is needed at runtime.
+    CPPFLAGS=-I/usr/include/openssl-3 LDFLAGS=-L/usr/lib/openssl-3 \
+    PKG_CONFIG_PATH=/usr/lib/openssl-3/pkgconfig \
+        \"\$PYENV_ROOT/bin/pyenv\" install -s \"\$PYVER\"
     PYBIN=\"\$PYENV_ROOT/versions/\$PYVER/bin/python\"
+    \"\$PYBIN\" -c 'import ssl; print(\"build.sh: python ssl =\", ssl.OPENSSL_VERSION)'
 
     \"\$PYBIN\" -m venv /opt/drdro/app/.venv
     /opt/drdro/app/.venv/bin/pip install --upgrade pip

@@ -19,13 +19,15 @@ wireless-regdb
 mpg123
 alsa-lib
 ttf-dejavu
-# Build deps so pyenv can compile CPython 3.13 (see build.sh). We pin the app's venv to 3.13 —
-# which HAS aarch64 wheels for Kivy et al. — instead of Arch's rolling python (currently 3.14,
-# ahead of Kivy's wheels). App deps then install as wheels (no rust/gcc needed for them), and
-# field `pip install` updates stay wheel-based. Toolchain kept in the image (builds CPython; cheap
+# Build deps so pyenv can compile CPython 3.14 (see build.sh). We pin the app's venv to a Python
+# series that HAS aarch64 wheels for Kivy et al. instead of following Arch's rolling python. App
+# deps then install as wheels (no rust/gcc needed for them), and field `pip install` updates stay
+# wheel-based. Toolchain kept in the image (builds CPython; cheap
 # insurance for the rare source build).
 base-devel
-openssl
+# openssl-3, not openssl: Arch's openssl is 4.x, which CPython can't build _ssl against (Arch's
+# own python links openssl-3 too). Explicit here so slim-down's `-Rns python` doesn't take it.
+openssl-3
 zlib
 xz
 bzip2
