@@ -227,7 +227,9 @@ chroot "$ROOTFS" /bin/bash -euo pipefail -c "
 # --- 5. overlay (launcher + drdro.service) + boot config (no serial console, KMS GL) ---
 # boot/config.txt in this repo = linux-rpi's stock file + drDRO settings appended; this copy
 # replaces the stock one the linux-rpi package just installed.
-cp -a "$HERE/overlay/." "$ROOTFS/"
+# --no-preserve=ownership: -a would stamp the checkout owner's uid (1001 on CI = the image's
+# 'default' user) onto /etc, /var, /opt and everything else the overlay touches.
+cp -a --no-preserve=ownership "$HERE/overlay/." "$ROOTFS/"
 cp "$HERE/boot/config.txt"  "$ROOTFS/boot/config.txt"
 cp "$HERE/boot/cmdline.txt" "$ROOTFS/boot/cmdline.txt"
 # config.txt ships the Waveshare 10.1" DSI panel overlay line commented (a DSI unit enables it
