@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.2.0-beta.2 (2026-12-25)
+
+### Bug Fixes
+
+- Build python against openssl-3 and move the app venv to 3.14
+  ([`76f60b9`](https://github.com/bartei/drdro-arch/commit/76f60b901ea20839361c914b0ba46419ee305209))
+
+
 ## v1.2.0-beta.1 (2026-08-30)
 
 ### Features
